@@ -14,7 +14,7 @@
 # runtime-only, supplied at `docker run`/`docker compose up` via env_file, never baked into an
 # image layer (see plugins/research-feed-store/CLAUDE.md-equivalent note in README.md).
 
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS build
+FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 WORKDIR /app
 # Deliberately does NOT copy package.json before this install: its devDependencies use pnpm's
 # `catalog:` protocol (resolved only inside the pnpm workspace), which plain npm chokes on
@@ -22,7 +22,7 @@ WORKDIR /app
 # even for an unrelated `npm install <pkg>@<version>` command. Installing into an empty directory
 # sidesteps that entirely; the runtime stage's own `COPY package.json ./` (below) is unaffected,
 # since nothing ever runs `npm install` there.
-RUN npm install --no-save --no-audit --no-fund typescript@7.0.2 @types/node@26.6.6
+RUN npm install --no-save --no-audit --no-fund typescript@7.0.2 @types/node@26.6.11
 # package.json is copied AFTER the install above (never before it -- see the comment on that RUN),
 # but IS needed for this tsc run: its "type": "module" is how TypeScript's nodenext module
 # detection decides these .ts files are ESM, not CommonJS -- without it present, tsc silently
@@ -35,7 +35,7 @@ COPY package.json tsconfig.docker.json ./
 COPY src ./src
 RUN npx tsc -p tsconfig.docker.json
 
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS runtime
+FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 WORKDIR /app
 COPY --from=build /app/app ./app
 COPY package.json ./
